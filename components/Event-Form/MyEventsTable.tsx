@@ -18,8 +18,8 @@ const MyEventsTable = () => {
   const totalEvents = pagination?.total ?? events.length;
 
   return (
-    <div className="space-y-4">
-      <div className="overflow-hidden rounded-2xl border border-brand-soft bg-white shadow-sm">
+    <div className="flex h-full flex-col justify-between gap-4">
+      <div className="flex-1 overflow-hidden rounded-2xl border border-brand-soft bg-white shadow-sm">
       <div className="flex items-center justify-between border-b border-brand-soft px-5 py-4">
         <h3 className="text-base font-bold text-ink">My Events</h3>
         <span className="rounded-full bg-brand-soft px-3 py-0.5 text-xs font-semibold text-brand-primary">
@@ -62,7 +62,6 @@ const MyEventsTable = () => {
 
       {/* Events Table */}
       {!isLoading && !isError && events.length > 0 && (
-        <>
           <div className="overflow-x-auto">
             <table className="table w-full text-sm text-ink">
               <thead className="bg-brand-soft/40 text-xs uppercase text-ink">

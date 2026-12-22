@@ -14,14 +14,14 @@ export default function ManageEventPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
         {/* Left: Create Event Form */}
         <div className="lg:col-span-5">
           <CreateEventForm />
         </div>
 
         {/* Right: Logged-in Organizer Events Table */}
-        <div className="lg:col-span-7">
+        <div className="h-full lg:col-span-7">
           <MyEventsTable />
         </div>
       </div>
