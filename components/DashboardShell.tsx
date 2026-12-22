@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
@@ -69,8 +70,20 @@ export default function DashboardShell({
     <div className="flex min-h-screen bg-white text-ink">
       {/* Sidebar */}
       <aside className="hidden w-64 flex-col border-r border-brand-soft bg-white p-5 md:flex">
-        <Link href="/" className="mb-8 text-xl font-bold tracking-tight text-ink">
-          Event<span className="text-brand-primary">Tickets</span>
+        <Link
+          href="/"
+          className="mb-8 flex items-center gap-2.5 text-xl font-bold tracking-tight text-ink"
+        >
+          <Image
+            src="/logo.webp"
+            alt="TickPluse Logo"
+            width={34}
+            height={34}
+            className="h-8 w-8 rounded-lg object-contain"
+          />
+          <span>
+            Tick<span className="text-brand-primary">Pluse</span>
+          </span>
         </Link>
 
         <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand-primary">

@@ -15,8 +15,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "EventTickets — Discover & Book Events",
-  description: "Full-stack event ticket booking platform",
+  title: "TickPluse — Discover & Book Events",
+  description: "TickPluse event ticket booking platform",
+  icons: {
+    icon: "/logo.webp",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

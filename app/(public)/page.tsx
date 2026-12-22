@@ -4,7 +4,7 @@ export default function HomePage() {
   return (
     <section className="mx-auto flex max-w-6xl flex-col items-center bg-white px-4 py-20 text-center sm:px-6">
       <span className="mb-4 rounded-full border border-brand-accent bg-brand-soft px-4 py-1 text-xs font-semibold text-brand-primary">
-        Event Tickets Platform
+        TickPluse — Event Tickets Platform
       </span>
       <h1 className="max-w-2xl text-4xl font-bold tracking-tight text-ink sm:text-5xl">
         Discover &amp; Book{" "}
