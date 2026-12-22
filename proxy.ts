@@ -1,0 +1,33 @@
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+
+// Auth routes that logged-in users should NOT be able to access
+const AUTH_ROUTES = ["/login", "/register"];
+
+export function proxy(request: NextRequest) {
+  // Read JWT token from cookie (set on login)
+  const token = request.cookies.get("token")?.value;
+  const { pathname } = request.nextUrl;
+
+  const isAuthPage = AUTH_ROUTES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
+  );
+
+  // 1. Redirect authenticated users away from /login and /register to /dashboard
+  if (token && isAuthPage) {
+    return NextResponse.redirect(new URL("/dashboard", request.url));
+  }
+
+  // 2. Redirect unauthenticated visitors trying to access /dashboard/* to /login
+  if (!token && pathname.startsWith("/dashboard")) {
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("callbackUrl", pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/login", "/register", "/dashboard/:path*"],
+};

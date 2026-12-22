@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { fetchClient } from "@/lib/api";
@@ -17,6 +17,8 @@ interface LoginResponse {
 
 const LoginForm = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
   const { setAuth } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,8 +35,8 @@ const LoginForm = () => {
         `Welcome back, ${res.data.fullName}!`
       );
 
-      // Land on /dashboard (parallel route renders based on user.role)
-      router.push("/dashboard");
+      // Land on intended page (callbackUrl) or /dashboard
+      router.push(callbackUrl);
     },
     onError: (error: Error) => {
       AppAlert.error("Login Failed", error.message);

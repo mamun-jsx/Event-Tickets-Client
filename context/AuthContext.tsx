@@ -51,20 +51,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Save user & token into state and localStorage after login
+  // Save user & token into state, localStorage, and cookie (so proxy.ts can read it)
   const setAuth = (newUser: AuthUser, newToken: string) => {
     setUser(newUser);
     setToken(newToken);
     localStorage.setItem("auth_user", JSON.stringify(newUser));
     localStorage.setItem("auth_token", newToken);
+    document.cookie = `token=${newToken}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
   };
 
-  // Clear user & token on logout
+  // Clear user, token, and cookie on logout
   const logout = () => {
     setUser(null);
     setToken(null);
     localStorage.removeItem("auth_user");
     localStorage.removeItem("auth_token");
+    document.cookie = "token=; path=/; max-age=0";
   };
 
   return (
