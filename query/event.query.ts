@@ -41,7 +41,7 @@ export const useGetEventById = (id: string) => {
 };
 
 // Fetch only the currently logged-in organizer's events (with pagination)
-export const useGetMyEvents = (page: number = 1, limit: number = 7) => {
+export const useGetMyEvents = (page: number = 1, limit: number = 9) => {
   return useQuery<MyEventsResponse>({
     queryKey: ["organizer-events", page, limit],
     queryFn: () => fetchClient.get(`/events/my-events?page=${page}&limit=${limit}`),

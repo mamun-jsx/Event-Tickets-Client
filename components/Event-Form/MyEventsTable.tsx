@@ -6,7 +6,7 @@ import { useGetMyEvents } from "@/query/event.query";
 
 const MyEventsTable = () => {
   const [page, setPage] = useState(1);
-  const limit = 7;
+  const limit = 9;
 
   const { data, isLoading, isError, error, refetch } = useGetMyEvents(
     page,
@@ -19,7 +19,7 @@ const MyEventsTable = () => {
 
   return (
     <div className="flex h-full flex-col justify-between gap-4">
-      <div className="flex-1 overflow-hidden rounded-2xl border border-brand-soft bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-brand-soft bg-white shadow-sm">
       <div className="flex items-center justify-between border-b border-brand-soft px-5 py-4">
         <h3 className="text-base font-bold text-ink">My Events</h3>
         <span className="rounded-full bg-brand-soft px-3 py-0.5 text-xs font-semibold text-brand-primary">
@@ -88,22 +88,24 @@ const MyEventsTable = () => {
                   return (
                     <tr
                       key={ev._id}
-                      className="border-b border-brand-soft/60 hover:bg-brand-soft/15"
+                      className="border-b border-brand-soft/60 transition-colors last:border-b-0 hover:bg-brand-soft/20"
                     >
-                      <td className="font-semibold text-ink">{ev.title}</td>
-                      <td>
-                        <span className="rounded-md bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand-primary">
+                      <td className="py-3.5 font-semibold text-ink">
+                        {ev.title}
+                      </td>
+                      <td className="py-3.5">
+                        <span className="rounded-md bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand-primary">
                           {ev.category}
                         </span>
                       </td>
-                      <td className="text-ink/75">{formattedDate}</td>
-                      <td className="font-semibold text-brand-primary">
+                      <td className="py-3.5 text-ink/75">{formattedDate}</td>
+                      <td className="py-3.5 font-semibold text-brand-primary">
                         ${ev.price}
                       </td>
-                      <td className="text-ink/80">
+                      <td className="py-3.5 text-ink/80">
                         {ev.availableSeats} / {ev.totalSeats}
                       </td>
-                      <td className="text-right">
+                      <td className="py-3.5 text-right">
                         <div className="inline-flex gap-1.5">
                           <button
                             type="button"
