@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import Pagination from "@/components/Pagination";
 import { useGetMyEvents } from "@/query/event.query";
@@ -105,7 +106,12 @@ const MyEventsTable = ({
                       }`}
                     >
                       <td className="py-3.5 font-semibold text-ink">
-                        {ev.title}
+                        <Link
+                          href={`/events/${ev._id}`}
+                          className="transition-colors hover:text-brand-primary hover:underline"
+                        >
+                          {ev.title}
+                        </Link>
                       </td>
                       <td className="py-3.5">
                         <span className="rounded-md bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand-primary">

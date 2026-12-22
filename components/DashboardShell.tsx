@@ -24,6 +24,9 @@ const ROLE_MENUS: Record<UserRole, { label: string; href: string }[]> = {
   ],
   admin: [
     { label: "Admin Overview", href: "/dashboard" },
+    { label: "Manage Users", href: "/dashboard/manage-users" },
+    { label: "Manage Organizers", href: "/dashboard/manage-organizer" },
+    { label: "Manage Events", href: "/dashboard/manage-events" },
     { label: "Public Site", href: "/" },
   ],
 };
