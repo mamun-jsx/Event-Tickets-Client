@@ -1,5 +1,6 @@
 import Link from "next/link";
 import FeatureEvents from "@/components/FeatureEvents";
+import ConcertSection from "@/components/ConcertSection";
 
 export default function HomePage() {
   return (
@@ -34,6 +35,7 @@ export default function HomePage() {
       </section>
 
       <FeatureEvents />
+      <ConcertSection />
     </div>
   );
 }
