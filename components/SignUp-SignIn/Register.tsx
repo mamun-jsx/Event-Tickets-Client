@@ -23,11 +23,12 @@ const Register = () => {
 
   const { mutate, isPending } = useMutation({
     mutationFn: (payload: RegisterPayload) =>
+      // backend api endpoint
       fetchClient.post("/users", payload),
     onSuccess: async () => {
       await AppAlert.success(
         "Registration Successful",
-        "Your account has been created. Please login."
+        "Your account has been created. Please login.",
       );
       router.push("/login");
     },
@@ -40,17 +41,26 @@ const Register = () => {
     e.preventDefault();
 
     if (fullName.trim().length < 2) {
-      AppAlert.error("Invalid Name", "Full name must be at least 2 characters.");
+      AppAlert.error(
+        "Invalid Name",
+        "Full name must be at least 2 characters.",
+      );
       return;
     }
 
     if (!/^[0-9+\-\s]{10,15}$/.test(phone.trim())) {
-      AppAlert.error("Invalid Phone", "Enter a valid mobile number (10-15 digits).");
+      AppAlert.error(
+        "Invalid Phone",
+        "Enter a valid mobile number (10-15 digits).",
+      );
       return;
     }
 
     if (password.length < 8) {
-      AppAlert.error("Weak Password", "Password must be at least 8 characters.");
+      AppAlert.error(
+        "Weak Password",
+        "Password must be at least 8 characters.",
+      );
       return;
     }
 
@@ -180,7 +190,10 @@ const Register = () => {
 
         {/* Password */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-ink" htmlFor="reg-password">
+          <label
+            className="text-sm font-medium text-ink"
+            htmlFor="reg-password"
+          >
             Password
           </label>
           <label className="input validator w-full border-brand-accent bg-white text-ink focus-within:border-brand-primary focus-within:outline-none">

@@ -1,6 +1,60 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { fetchClient } from "@/lib/api";
+import { AppAlert } from "@/lib/alert";
+import { useAuth, type AuthUser } from "@/context/AuthContext";
+
+interface LoginResponse {
+  success: boolean;
+  message: string;
+  token: string;
+  data: AuthUser;
+}
 
 const LoginForm = () => {
+  const router = useRouter();
+  const { setAuth } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const { mutate, isPending } = useMutation({
+    mutationFn: (payload: { email: string; password: string }) =>
+      fetchClient.post("/auth/login", payload) as Promise<LoginResponse>,
+    onSuccess: async (res) => {
+      // Save logged-in user and token into global AuthContext
+      setAuth(res.data, res.token);
+
+      await AppAlert.success(
+        "Login Successful",
+        `Welcome back, ${res.data.fullName}!`
+      );
+
+      // Land on /dashboard (parallel route renders based on user.role)
+      router.push("/dashboard");
+    },
+    onError: (error: Error) => {
+      AppAlert.error("Login Failed", error.message);
+    },
+  });
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (!email.trim() || !password) {
+      AppAlert.error("Missing Fields", "Please enter both email and password.");
+      return;
+    }
+
+    mutate({
+      email: email.trim().toLowerCase(),
+      password,
+    });
+  };
+
   return (
     <div className="w-full max-w-md rounded-2xl border border-brand-soft bg-white p-6 shadow-sm sm:p-8">
       <div className="mb-6">
@@ -12,7 +66,7 @@ const LoginForm = () => {
         </p>
       </div>
 
-      <form className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {/* Email */}
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium text-ink" htmlFor="login-email">
@@ -36,6 +90,8 @@ const LoginForm = () => {
               id="login-email"
               type="email"
               placeholder="mail@site.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               required
               className="grow text-ink placeholder:text-ink/40"
             />
@@ -69,23 +125,23 @@ const LoginForm = () => {
               type="password"
               required
               placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               minLength={8}
-              pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
-              title="Must be at least 8 characters, including number, lowercase letter, uppercase letter"
               className="grow text-ink placeholder:text-ink/40"
             />
           </label>
           <p className="validator-hint hidden text-xs text-error">
-            Must be at least 8 characters, including a number, lowercase, and
-            uppercase letter.
+            Password must be at least 8 characters.
           </p>
         </div>
 
         <button
           type="submit"
-          className="btn mt-2 w-full border-none bg-brand-primary text-white hover:bg-brand-secondary"
+          disabled={isPending}
+          className="btn mt-2 w-full border-none bg-brand-primary text-white hover:bg-brand-secondary disabled:opacity-60"
         >
-          Login
+          {isPending ? "Signing In..." : "Login"}
         </button>
       </form>
 
