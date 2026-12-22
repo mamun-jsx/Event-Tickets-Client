@@ -22,6 +22,7 @@ const LoginForm = () => {
   const { setAuth } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const { mutate, isPending } = useMutation({
     mutationFn: (payload: { email: string; password: string }) =>
@@ -125,17 +126,24 @@ const LoginForm = () => {
             </svg>
             <input
               id="login-password"
-              type="password"
+              type={showPassword ? "text" : "password"}
               required
               placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              minLength={8}
+              minLength={6}
               className="grow text-ink placeholder:text-ink/40"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="text-xs font-semibold text-brand-primary hover:text-brand-secondary"
+            >
+              {showPassword ? "Hide" : "Show"}
+            </button>
           </label>
           <p className="validator-hint hidden text-xs text-error">
-            Password must be at least 8 characters.
+            Password must be at least 6 characters.
           </p>
         </div>
 

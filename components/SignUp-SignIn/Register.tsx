@@ -20,6 +20,7 @@ const Register = () => {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const { mutate, isPending } = useMutation({
     mutationFn: (payload: RegisterPayload) =>
@@ -56,10 +57,10 @@ const Register = () => {
       return;
     }
 
-    if (password.length < 8) {
+    if (password.length < 6) {
       AppAlert.error(
         "Weak Password",
-        "Password must be at least 8 characters.",
+        "Password must be at least 6 characters.",
       );
       return;
     }
@@ -212,20 +213,24 @@ const Register = () => {
             </svg>
             <input
               id="reg-password"
-              type="password"
+              type={showPassword ? "text" : "password"}
               required
               placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              minLength={8}
-              pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
-              title="Must be at least 8 characters, including number, lowercase letter, uppercase letter"
+              minLength={6}
               className="grow text-ink placeholder:text-ink/40"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="text-xs font-semibold text-brand-primary hover:text-brand-secondary"
+            >
+              {showPassword ? "Hide" : "Show"}
+            </button>
           </label>
           <p className="validator-hint hidden text-xs text-error">
-            Must be at least 8 characters, including a number, lowercase, and
-            uppercase letter.
+            Password must be at least 6 characters.
           </p>
         </div>
 
