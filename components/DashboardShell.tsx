@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
-
-type Role = "attendee" | "organizer" | "admin";
+import { useRouter } from "next/navigation";
+import { useEffect, type ReactNode } from "react";
+import { useAuth, type UserRole } from "@/context/AuthContext";
 
 interface DashboardShellProps {
   attendee: ReactNode;
@@ -12,7 +12,7 @@ interface DashboardShellProps {
   children: ReactNode;
 }
 
-const ROLE_MENUS: Record<Role, { label: string; href: string }[]> = {
+const ROLE_MENUS: Record<UserRole, { label: string; href: string }[]> = {
   attendee: [
     { label: "Overview", href: "/dashboard" },
     { label: "Browse Events", href: "/events" },
@@ -33,11 +33,32 @@ export default function DashboardShell({
   admin,
   children,
 }: DashboardShellProps) {
-  // Temporary role switcher until JWT auth is connected
-  const [role, setRole] = useState<Role>("attendee");
+  const router = useRouter();
+  const { user, isLoading, logout } = useAuth();
 
+  // Redirect to login if user is not authenticated
+  useEffect(() => {
+    if (!isLoading && !user) {
+      router.replace("/login");
+    }
+  }, [isLoading, user, router]);
+
+  if (isLoading || !user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white text-ink">
+        <span className="loading loading-spinner loading-md text-brand-primary" />
+      </div>
+    );
+  }
+
+  const role: UserRole = user.role;
   const activeSlot =
     role === "attendee" ? attendee : role === "organizer" ? organizer : admin;
+
+  const handleLogout = () => {
+    logout();
+    router.push("/login");
+  };
 
   return (
     <div className="flex min-h-screen bg-white text-ink">
@@ -57,7 +78,7 @@ export default function DashboardShell({
               href={item.href}
               className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                 idx === 0
-                  ? "bg-brand-soft text-ink font-semibold"
+                  ? "bg-brand-soft font-semibold text-ink"
                   : "text-ink/80 hover:bg-brand-soft/50 hover:text-ink"
               }`}
             >
@@ -66,12 +87,21 @@ export default function DashboardShell({
           ))}
         </nav>
 
-        <Link
-          href="/"
-          className="mt-auto rounded-lg border border-brand-accent px-3 py-2 text-center text-sm font-medium text-ink transition-colors hover:bg-brand-soft"
-        >
-          Back to Public Site
-        </Link>
+        <div className="mt-auto flex flex-col gap-2">
+          <Link
+            href="/"
+            className="rounded-lg border border-brand-accent px-3 py-2 text-center text-sm font-medium text-ink transition-colors hover:bg-brand-soft"
+          >
+            Back to Public Site
+          </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="rounded-lg bg-brand-primary px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-secondary"
+          >
+            Logout
+          </button>
+        </div>
       </aside>
 
       {/* Main Content */}
@@ -82,26 +112,21 @@ export default function DashboardShell({
               {role} Dashboard
             </h1>
             <p className="text-xs text-ink/60">
-              Parallel route preview (replace with real auth role later)
+              Signed in as <span className="font-semibold text-ink">{user.fullName}</span> ({user.email})
             </p>
           </div>
 
-          {/* Temporary Role Switcher */}
-          <div className="flex items-center gap-1 rounded-lg border border-brand-soft bg-brand-soft/40 p-1">
-            {(["attendee", "organizer", "admin"] as Role[]).map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setRole(r)}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${
-                  role === r
-                    ? "bg-brand-primary text-white"
-                    : "text-ink/75 hover:bg-brand-soft hover:text-ink"
-                }`}
-              >
-                {r}
-              </button>
-            ))}
+          <div className="flex items-center gap-3">
+            <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold capitalize text-brand-primary">
+              {role}
+            </span>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="rounded-lg border border-brand-accent px-3 py-1.5 text-xs font-semibold text-ink hover:bg-brand-soft md:hidden"
+            >
+              Logout
+            </button>
           </div>
         </header>
 
