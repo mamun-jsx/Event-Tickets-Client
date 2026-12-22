@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { fetchClient } from "@/lib/api";
+import { AppAlert } from "@/lib/alert";
 import type { EventItem } from "@/types/event.type";
 
 const EVENT_CATEGORIES = [
@@ -24,6 +27,18 @@ interface UpdateEventFormProps {
   onCancel: () => void;
 }
 
+type UpdateEventPayload = {
+  title: string;
+  description: string;
+  category: string;
+  location: string;
+  date: string;
+  price: number;
+  totalSeats: number;
+  status: string;
+  image: string;
+};
+
 // Format ISO date string into "YYYY-MM-DDTHH:mm" for <input type="datetime-local" />
 const toDateTimeLocal = (isoDate: string) => {
   if (!isoDate) return "";
@@ -36,6 +51,8 @@ const toDateTimeLocal = (isoDate: string) => {
 };
 
 const UpdateEventForm = ({ event, onCancel }: UpdateEventFormProps) => {
+  const queryClient = useQueryClient();
+
   // Pre-fill all inputs from the selected event
   const [title, setTitle] = useState(event.title || "");
   const [description, setDescription] = useState(event.description || "");
@@ -49,11 +66,41 @@ const UpdateEventForm = ({ event, onCancel }: UpdateEventFormProps) => {
   const [status, setStatus] = useState<string>(event.status || "upcoming");
   const [image, setImage] = useState(event.image || "");
 
+  // TanStack Query mutation to send PATCH /events/:id to the Express backend
+  const { mutate, isPending } = useMutation({
+    mutationFn: (payload: UpdateEventPayload) =>
+      fetchClient.patch(`/events/${event._id}`, payload),
+    onSuccess: async () => {
+      // Refresh organizer table, public events list, and event details cache
+      await queryClient.invalidateQueries({ queryKey: ["organizer-events"] });
+      await queryClient.invalidateQueries({ queryKey: ["events"] });
+      await queryClient.invalidateQueries({ queryKey: ["event", event._id] });
+
+      await AppAlert.success(
+        "Event Updated",
+        "Your event details have been updated."
+      );
+      onCancel();
+    },
+    onError: (error: Error) => {
+      AppAlert.error("Update Failed", error.message);
+    },
+  });
+
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const updatedPayload = {
-      id: event._id,
+    if (title.trim().length < 3) {
+      AppAlert.error("Invalid Title", "Title must be at least 3 characters.");
+      return;
+    }
+
+    if (Number(totalSeats) < 1) {
+      AppAlert.error("Invalid Seats", "Total seats must be at least 1.");
+      return;
+    }
+
+    const updatedPayload: UpdateEventPayload = {
       title: title.trim(),
       description: description.trim(),
       category,
@@ -65,7 +112,7 @@ const UpdateEventForm = ({ event, onCancel }: UpdateEventFormProps) => {
       image: image.trim(),
     };
 
-    console.log("Update Event Form Data:", updatedPayload);
+    mutate(updatedPayload);
   };
 
   return (
@@ -276,9 +323,10 @@ const UpdateEventForm = ({ event, onCancel }: UpdateEventFormProps) => {
           </button>
           <button
             type="submit"
-            className="btn flex-1 border-none bg-brand-primary text-white hover:bg-brand-secondary"
+            disabled={isPending}
+            className="btn flex-1 border-none bg-brand-primary text-white hover:bg-brand-secondary disabled:opacity-60"
           >
-            Update Event
+            {isPending ? "Updating..." : "Update Event"}
           </button>
         </div>
       </form>
