@@ -1,0 +1,171 @@
+import Link from "next/link";
+
+const Register = () => {
+  return (
+    <div className="w-full max-w-md rounded-2xl border border-brand-soft bg-white p-6 shadow-sm sm:p-8">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-ink">
+          Create Account
+        </h1>
+        <p className="mt-1 text-sm text-ink/65">
+          Register to book events or manage your own
+        </p>
+      </div>
+
+      <form className="flex flex-col gap-4">
+        {/* Full Name */}
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-medium text-ink" htmlFor="reg-name">
+            Full Name
+          </label>
+          <label className="input validator w-full border-brand-accent bg-white text-ink focus-within:border-brand-primary focus-within:outline-none">
+            <svg
+              className="h-4 w-4 opacity-60"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <input
+              id="reg-name"
+              type="text"
+              placeholder="Your full name"
+              required
+              minLength={2}
+              className="grow text-ink placeholder:text-ink/40"
+            />
+          </label>
+          <div className="validator-hint hidden text-xs text-error">
+            Enter your full name
+          </div>
+        </div>
+
+        {/* Mobile Number */}
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-medium text-ink" htmlFor="reg-phone">
+            Mobile Number
+          </label>
+          <label className="input validator w-full border-brand-accent bg-white text-ink focus-within:border-brand-primary focus-within:outline-none">
+            <svg
+              className="h-4 w-4 opacity-60"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+            <input
+              id="reg-phone"
+              type="tel"
+              placeholder="01XXXXXXXXX"
+              required
+              pattern="[0-9+\-\s]{10,15}"
+              title="Enter a valid mobile number"
+              className="grow text-ink placeholder:text-ink/40"
+            />
+          </label>
+          <div className="validator-hint hidden text-xs text-error">
+            Enter a valid mobile number (10–15 digits)
+          </div>
+        </div>
+
+        {/* Email */}
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-medium text-ink" htmlFor="reg-email">
+            Email
+          </label>
+          <label className="input validator w-full border-brand-accent bg-white text-ink focus-within:border-brand-primary focus-within:outline-none">
+            <svg
+              className="h-4 w-4 opacity-60"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect width="20" height="16" x="2" y="4" rx="2" />
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            </svg>
+            <input
+              id="reg-email"
+              type="email"
+              placeholder="mail@site.com"
+              required
+              className="grow text-ink placeholder:text-ink/40"
+            />
+          </label>
+          <div className="validator-hint hidden text-xs text-error">
+            Enter a valid email address
+          </div>
+        </div>
+
+        {/* Password */}
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-medium text-ink" htmlFor="reg-password">
+            Password
+          </label>
+          <label className="input validator w-full border-brand-accent bg-white text-ink focus-within:border-brand-primary focus-within:outline-none">
+            <svg
+              className="h-4 w-4 opacity-60"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" />
+              <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
+            </svg>
+            <input
+              id="reg-password"
+              type="password"
+              required
+              placeholder="Password"
+              minLength={8}
+              pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+              title="Must be at least 8 characters, including number, lowercase letter, uppercase letter"
+              className="grow text-ink placeholder:text-ink/40"
+            />
+          </label>
+          <p className="validator-hint hidden text-xs text-error">
+            Must be at least 8 characters, including a number, lowercase, and
+            uppercase letter.
+          </p>
+        </div>
+
+        <button
+          type="submit"
+          className="btn mt-2 w-full border-none bg-brand-primary text-white hover:bg-brand-secondary"
+        >
+          Register
+        </button>
+      </form>
+
+      <p className="mt-5 text-center text-sm text-ink/70">
+        Already have account?{" "}
+        <Link
+          href="/login"
+          className="font-semibold text-brand-primary hover:text-brand-secondary hover:underline"
+        >
+          Login
+        </Link>
+      </p>
+    </div>
+  );
+};
+
+export default Register;

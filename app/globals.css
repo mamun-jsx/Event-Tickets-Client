@@ -1,4 +1,24 @@
 @import "tailwindcss";
+@plugin "daisyui";
+
+@plugin "daisyui/theme" {
+  name: "eventtickets";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f8faf7;
+  --color-base-300: #dcefc4;
+  --color-base-content: #000000;
+  --color-primary: #457a4c;
+  --color-primary-content: #ffffff;
+  --color-secondary: #64b37c;
+  --color-secondary-content: #ffffff;
+  --color-accent: #93d486;
+  --color-accent-content: #000000;
+  --color-neutral: #000000;
+  --color-neutral-content: #ffffff;
+}
 
 :root {
   --background: #ffffff;
