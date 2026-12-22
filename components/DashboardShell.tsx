@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { useAuth, type UserRole } from "@/context/AuthContext";
 
@@ -19,6 +19,7 @@ const ROLE_MENUS: Record<UserRole, { label: string; href: string }[]> = {
   ],
   organizer: [
     { label: "Organizer Overview", href: "/dashboard" },
+    { label: "Manage Events", href: "/dashboard/manage-event" },
     { label: "Public Events", href: "/events" },
   ],
   admin: [
@@ -34,6 +35,7 @@ export default function DashboardShell({
   children,
 }: DashboardShellProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const { user, isLoading, logout } = useAuth();
 
   // Redirect to login if user is not authenticated
@@ -72,19 +74,22 @@ export default function DashboardShell({
           {role} Menu
         </p>
         <nav className="flex flex-1 flex-col gap-1.5">
-          {ROLE_MENUS[role].map((item, idx) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                idx === 0
-                  ? "bg-brand-soft font-semibold text-ink"
-                  : "text-ink/80 hover:bg-brand-soft/50 hover:text-ink"
-              }`}
-            >
-              {item.label}
-            </Link>
-          ))}
+          {ROLE_MENUS[role].map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  isActive
+                    ? "bg-brand-soft font-semibold text-ink"
+                    : "text-ink/80 hover:bg-brand-soft/50 hover:text-ink"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="mt-auto flex flex-col gap-2">
