@@ -1,3 +1,5 @@
+export const instant = false;
+
 export default function AttendeeDashboard() {
   return (
     <div className="space-y-6">
