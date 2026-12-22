@@ -2,24 +2,27 @@ export default function AttendeeDashboard() {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="text-xs font-medium text-zinc-500">My Bookings</p>
-          <p className="mt-2 text-2xl font-bold">0</p>
+        <div className="rounded-xl border border-brand-soft bg-white p-5">
+          <p className="text-xs font-semibold text-brand-primary">My Bookings</p>
+          <p className="mt-2 text-2xl font-bold text-ink">0</p>
         </div>
-        <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="text-xs font-medium text-zinc-500">Upcoming Events</p>
-          <p className="mt-2 text-2xl font-bold">0</p>
+        <div className="rounded-xl border border-brand-soft bg-white p-5">
+          <p className="text-xs font-semibold text-brand-primary">Upcoming Events</p>
+          <p className="mt-2 text-2xl font-bold text-ink">0</p>
         </div>
-        <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="text-xs font-medium text-zinc-500">Total Spent</p>
-          <p className="mt-2 text-2xl font-bold">$0</p>
+        <div className="rounded-xl border border-brand-soft bg-white p-5">
+          <p className="text-xs font-semibold text-brand-primary">Total Spent</p>
+          <p className="mt-2 text-2xl font-bold text-ink">$0</p>
         </div>
       </div>
 
-      <div className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-        <h2 className="text-base font-semibold">Attendee Dashboard (@attendee)</h2>
-        <p className="mt-1 text-sm text-zinc-500">
-          Your purchased tickets, booking history, and payment receipts will appear here.
+      <div className="rounded-xl border border-brand-soft bg-brand-soft/25 p-6">
+        <h2 className="text-base font-bold text-ink">
+          Attendee Dashboard (@attendee)
+        </h2>
+        <p className="mt-1 text-sm text-ink/75">
+          Your purchased tickets, booking history, and payment receipts will
+          appear here.
         </p>
       </div>
     </div>

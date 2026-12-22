@@ -8,22 +8,22 @@ export default async function EventDetailsPage({
   const { id } = await params;
 
   return (
-    <section className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+    <section className="mx-auto max-w-4xl bg-white px-4 py-12 sm:px-6">
       <Link
         href="/events"
-        className="text-sm font-medium text-indigo-600 hover:underline"
+        className="text-sm font-semibold text-brand-primary hover:text-brand-secondary"
       >
         ← Back to Events
       </Link>
 
-      <div className="mt-6 rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-        <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+      <div className="mt-6 rounded-xl border border-brand-soft bg-white p-6 shadow-sm">
+        <span className="inline-block rounded-md bg-brand-soft px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-brand-primary">
           Event ID: {id}
         </span>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight">
+        <h1 className="mt-3 text-3xl font-bold tracking-tight text-ink">
           Event Details Page
         </h1>
-        <p className="mt-3 text-zinc-600 dark:text-zinc-400">
+        <p className="mt-3 text-ink/75">
           Full event information, seat availability, and online ticket booking
           checkout will appear here once connected to the Express API.
         </p>

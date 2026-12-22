@@ -8,11 +8,13 @@ const SAMPLE_EVENTS = [
 
 export default function EventsPage() {
   return (
-    <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <section className="mx-auto max-w-6xl bg-white px-4 py-12 sm:px-6">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Upcoming Events</h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <h1 className="text-3xl font-bold tracking-tight text-ink">
+            Upcoming Events
+          </h1>
+          <p className="mt-1 text-sm text-ink/70">
             Browse available events and book your seat.
           </p>
         </div>
@@ -22,21 +24,26 @@ export default function EventsPage() {
         {SAMPLE_EVENTS.map((event) => (
           <div
             key={event.id}
-            className="flex flex-col justify-between rounded-xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+            className="flex flex-col justify-between rounded-xl border border-brand-soft bg-white p-5 shadow-sm transition-colors hover:border-brand-accent"
           >
             <div>
-              <span className="text-xs font-medium text-indigo-600">{event.date}</span>
-              <h2 className="mt-1 text-lg font-semibold">{event.title}</h2>
-              <p className="mt-2 text-sm text-zinc-500">
-                Available Seats: {event.seats}
+              <span className="inline-block rounded-md bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand-primary">
+                {event.date}
+              </span>
+              <h2 className="mt-2.5 text-lg font-bold text-ink">{event.title}</h2>
+              <p className="mt-2 text-sm text-ink/70">
+                Available Seats:{" "}
+                <span className="font-semibold text-ink">{event.seats}</span>
               </p>
             </div>
 
-            <div className="mt-5 flex items-center justify-between border-t border-zinc-100 pt-4 dark:border-zinc-800">
-              <span className="text-base font-bold">{event.price}</span>
+            <div className="mt-5 flex items-center justify-between border-t border-brand-soft pt-4">
+              <span className="text-base font-bold text-brand-primary">
+                {event.price}
+              </span>
               <Link
                 href={`/events/${event.id}`}
-                className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-indigo-700"
+                className="rounded-lg bg-brand-primary px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-brand-secondary"
               >
                 View Details
               </Link>
