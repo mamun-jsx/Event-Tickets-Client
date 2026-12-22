@@ -37,6 +37,7 @@ const LoginForm = () => {
 
       // Land on intended page (callbackUrl) or /dashboard
       router.push(callbackUrl);
+      router.refresh();
     },
     onError: (error: Error) => {
       AppAlert.error("Login Failed", error.message);

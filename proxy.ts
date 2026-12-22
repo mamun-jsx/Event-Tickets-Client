@@ -5,8 +5,13 @@ import type { NextRequest } from "next/server";
 const AUTH_ROUTES = ["/login", "/register"];
 
 export function proxy(request: NextRequest) {
-  // Read JWT token from cookie (set on login)
-  const token = request.cookies.get("token")?.value;
+  // Read JWT token from cookie and ignore empty/invalid placeholder values
+  const rawToken = request.cookies.get("token")?.value;
+  const token =
+    rawToken && rawToken !== "undefined" && rawToken !== "null"
+      ? rawToken
+      : null;
+
   const { pathname } = request.nextUrl;
 
   const isAuthPage = AUTH_ROUTES.some(
@@ -29,5 +34,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/login", "/register", "/dashboard/:path*"],
+  matcher: ["/login", "/register", "/dashboard", "/dashboard/:path*"],
 };
