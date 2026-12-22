@@ -1,6 +1,67 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { fetchClient } from "@/lib/api";
+import { AppAlert } from "@/lib/alert";
+
+type RegisterPayload = {
+  fullName: string;
+  phone: string;
+  email: string;
+  password: string;
+};
 
 const Register = () => {
+  const router = useRouter();
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const { mutate, isPending } = useMutation({
+    mutationFn: (payload: RegisterPayload) =>
+      fetchClient.post("/users", payload),
+    onSuccess: async () => {
+      await AppAlert.success(
+        "Registration Successful",
+        "Your account has been created. Please login."
+      );
+      router.push("/login");
+    },
+    onError: (error: Error) => {
+      AppAlert.error("Registration Failed", error.message);
+    },
+  });
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (fullName.trim().length < 2) {
+      AppAlert.error("Invalid Name", "Full name must be at least 2 characters.");
+      return;
+    }
+
+    if (!/^[0-9+\-\s]{10,15}$/.test(phone.trim())) {
+      AppAlert.error("Invalid Phone", "Enter a valid mobile number (10-15 digits).");
+      return;
+    }
+
+    if (password.length < 8) {
+      AppAlert.error("Weak Password", "Password must be at least 8 characters.");
+      return;
+    }
+
+    mutate({
+      fullName: fullName.trim(),
+      phone: phone.trim(),
+      email: email.trim().toLowerCase(),
+      password,
+    });
+  };
+
   return (
     <div className="w-full max-w-md rounded-2xl border border-brand-soft bg-white p-6 shadow-sm sm:p-8">
       <div className="mb-6">
@@ -12,7 +73,7 @@ const Register = () => {
         </p>
       </div>
 
-      <form className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {/* Full Name */}
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium text-ink" htmlFor="reg-name">
@@ -36,6 +97,8 @@ const Register = () => {
               id="reg-name"
               type="text"
               placeholder="Your full name"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
               required
               minLength={2}
               className="grow text-ink placeholder:text-ink/40"
@@ -68,6 +131,8 @@ const Register = () => {
               id="reg-phone"
               type="tel"
               placeholder="01XXXXXXXXX"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
               required
               pattern="[0-9+\-\s]{10,15}"
               title="Enter a valid mobile number"
@@ -102,6 +167,8 @@ const Register = () => {
               id="reg-email"
               type="email"
               placeholder="mail@site.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               required
               className="grow text-ink placeholder:text-ink/40"
             />
@@ -135,6 +202,8 @@ const Register = () => {
               type="password"
               required
               placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               minLength={8}
               pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
               title="Must be at least 8 characters, including number, lowercase letter, uppercase letter"
@@ -149,9 +218,10 @@ const Register = () => {
 
         <button
           type="submit"
-          className="btn mt-2 w-full border-none bg-brand-primary text-white hover:bg-brand-secondary"
+          disabled={isPending}
+          className="btn mt-2 w-full border-none bg-brand-primary text-white hover:bg-brand-secondary disabled:opacity-60"
         >
-          Register
+          {isPending ? "Creating Account..." : "Register"}
         </button>
       </form>
 
