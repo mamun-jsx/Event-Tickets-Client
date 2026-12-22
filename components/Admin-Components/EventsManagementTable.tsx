@@ -2,8 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Pagination from "@/components/Pagination";
+import { fetchClient } from "@/lib/api";
+import { AppAlert } from "@/lib/alert";
 import { useGetAllEvents } from "@/query/event.query";
+import type { EventItem } from "@/types/event.type";
 
 const CATEGORIES = [
   "",
@@ -27,6 +31,7 @@ const EventsManagementTable = () => {
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [page, setPage] = useState(1);
   const limit = 8;
+  const queryClient = useQueryClient();
 
   const { data, isLoading, isError, error, refetch } = useGetAllEvents({
     search: search.trim() || undefined,
@@ -36,6 +41,26 @@ const EventsManagementTable = () => {
     page,
     limit,
   });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => fetchClient.delete(`/events/${id}`),
+    onSuccess: async (_, deletedId) => {
+      await queryClient.invalidateQueries({ queryKey: ["events"] });
+      await queryClient.invalidateQueries({ queryKey: ["organizer-events"] });
+      await queryClient.invalidateQueries({ queryKey: ["event", deletedId] });
+      AppAlert.success("Event Deleted", "The event has been removed.");
+    },
+    onError: (err: Error) => {
+      AppAlert.error("Delete Failed", err.message);
+    },
+  });
+
+  const handleDelete = async (ev: EventItem) => {
+    const confirmed = await AppAlert.confirmDelete(ev.title);
+    if (confirmed) {
+      deleteMutation.mutate(ev._id);
+    }
+  };
 
   const events = data?.data || [];
   const pagination = data?.pagination;
@@ -247,12 +272,22 @@ const EventsManagementTable = () => {
                       </td>
 
                       <td className="py-3.5 text-right">
-                        <Link
-                          href={`/events/${ev._id}`}
-                          className="btn btn-xs border-brand-accent bg-white text-ink hover:bg-brand-soft"
-                        >
-                          Details
-                        </Link>
+                        <div className="inline-flex gap-1.5">
+                          <Link
+                            href={`/events/${ev._id}`}
+                            className="btn btn-xs border-brand-accent bg-white text-ink hover:bg-brand-soft"
+                          >
+                            Details
+                          </Link>
+                          <button
+                            type="button"
+                            disabled={deleteMutation.isPending}
+                            onClick={() => handleDelete(ev)}
+                            className="btn btn-xs border-none bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );

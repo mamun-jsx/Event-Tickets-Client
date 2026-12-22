@@ -39,6 +39,11 @@ const ManageEventClient = () => {
         <div className="h-full lg:col-span-7">
           <MyEventsTable
             onEditEvent={(ev) => setEditingEvent(ev)}
+            onDeletedEvent={(deletedId) => {
+              if (editingEvent?._id === deletedId) {
+                setEditingEvent(null);
+              }
+            }}
             editingEventId={editingEvent?._id}
           />
         </div>

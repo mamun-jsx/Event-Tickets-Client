@@ -2,26 +2,55 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Pagination from "@/components/Pagination";
+import { fetchClient } from "@/lib/api";
+import { AppAlert } from "@/lib/alert";
 import { useGetMyEvents } from "@/query/event.query";
 import type { EventItem } from "@/types/event.type";
 
 interface MyEventsTableProps {
   onEditEvent: (event: EventItem) => void;
+  onDeletedEvent?: (deletedId: string) => void;
   editingEventId?: string | null;
 }
 
 const MyEventsTable = ({
   onEditEvent,
+  onDeletedEvent,
   editingEventId,
 }: MyEventsTableProps) => {
   const [page, setPage] = useState(1);
   const limit = 9;
+  const queryClient = useQueryClient();
 
   const { data, isLoading, isError, error, refetch } = useGetMyEvents(
     page,
     limit
   );
+
+  // Mutation to delete an event (with ownership check on backend)
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => fetchClient.delete(`/events/${id}`),
+    onSuccess: async (_, deletedId) => {
+      await queryClient.invalidateQueries({ queryKey: ["organizer-events"] });
+      await queryClient.invalidateQueries({ queryKey: ["events"] });
+      await queryClient.invalidateQueries({ queryKey: ["event", deletedId] });
+
+      onDeletedEvent?.(deletedId);
+      AppAlert.success("Event Deleted", "The event has been removed.");
+    },
+    onError: (err: Error) => {
+      AppAlert.error("Delete Failed", err.message);
+    },
+  });
+
+  const handleDelete = async (ev: EventItem) => {
+    const confirmed = await AppAlert.confirmDelete(ev.title);
+    if (confirmed) {
+      deleteMutation.mutate(ev._id);
+    }
+  };
 
   const events = data?.data || [];
   const pagination = data?.pagination;
@@ -140,7 +169,9 @@ const MyEventsTable = ({
                           </button>
                           <button
                             type="button"
-                            className="btn btn-xs border-none bg-red-600 text-white hover:bg-red-700"
+                            disabled={deleteMutation.isPending}
+                            onClick={() => handleDelete(ev)}
+                            className="btn btn-xs border-none bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
                           >
                             Delete
                           </button>
