@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { fetchClient } from "@/lib/api";
 
 export type UserRole = "attendee" | "organizer" | "admin";
 
@@ -60,13 +61,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     document.cookie = `token=${newToken}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Lax`;
   };
 
-  // Clear user, token, and cookie on logout
+  // Clear user, token, and cookies on logout (client + server)
   const logout = () => {
     setUser(null);
     setToken(null);
     localStorage.removeItem("auth_user");
     localStorage.removeItem("auth_token");
     document.cookie = "token=; path=/; max-age=0";
+    fetchClient.post("/auth/logout", {}).catch(() => {});
   };
 
   return (
