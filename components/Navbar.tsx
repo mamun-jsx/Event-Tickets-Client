@@ -1,11 +1,17 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 
+const NAV_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "Events", href: "/events" },
+  { label: "About", href: "/about" },
+];
+
 export default function Navbar() {
+  const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
 
@@ -16,47 +22,100 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-brand-soft bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-ink">
-          <Image
-            src="/logo.webp"
-            alt="TickPluse Logo"
-            width={36}
-            height={36}
-            className=" rounded-lg object-contain"
-          />
-        </Link>
-
-        <nav className="flex items-center gap-6 text-sm font-medium text-ink">
-          <Link href="/" className="transition-colors hover:text-brand-primary">
-            Home
-          </Link>
-          <Link href="/events" className="transition-colors hover:text-brand-primary">
-            Events
-          </Link>
-          <Link href="/about" className="transition-colors hover:text-brand-primary">
-            About
-          </Link>
-          {user && (
-            <Link
-              href="/dashboard"
-              className="transition-colors hover:text-brand-primary"
+      <div className="navbar mx-auto max-w-6xl px-4 sm:px-6">
+        {/* Left: Mobile Menu + Brand Logo */}
+        <div className="navbar-start gap-2">
+          <div className="dropdown">
+            <div
+              tabIndex={0}
+              role="button"
+              aria-label="Open menu"
+              className="btn btn-ghost btn-sm text-ink lg:hidden"
             >
-              Dashboard
-            </Link>
-          )}
-        </nav>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M4 6h16M4 12h8m-8 6h16"
+                />
+              </svg>
+            </div>
+            <ul
+              tabIndex={0}
+              className="menu menu-sm dropdown-content z-50 mt-3 w-52 rounded-xl border border-brand-soft bg-white p-2 shadow-md"
+            >
+              {NAV_LINKS.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className={
+                        isActive
+                          ? "bg-brand-soft font-semibold text-brand-primary"
+                          : "text-ink hover:bg-brand-soft/50"
+                      }
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
 
-        <div className="flex items-center gap-3 text-sm font-medium">
+          <Link
+            href="/"
+            className="text-xl font-extrabold tracking-tight text-ink"
+          >
+            Tick<span className="text-brand-primary">Pluse</span>
+          </Link>
+        </div>
+
+        {/* Middle: Home, Events, About */}
+        <div className="navbar-center hidden lg:flex">
+          <ul className="menu menu-horizontal gap-1 px-1 text-sm font-medium">
+            {NAV_LINKS.map((item) => {
+              const isActive = pathname === item.href;
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className={`rounded-lg px-4 py-2 transition-colors ${
+                      isActive
+                        ? "bg-brand-soft font-semibold text-brand-primary"
+                        : "text-ink hover:bg-brand-soft/50 hover:text-brand-primary"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        {/* Right: Dashboard + Logout (if logged in) OR Login + Register */}
+        <div className="navbar-end gap-2">
           {user ? (
             <>
-              <span className="hidden rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-primary sm:inline-block">
-                {user.fullName}
-              </span>
+              <Link
+                href="/dashboard"
+                className="btn btn-sm border-none bg-brand-primary text-white hover:bg-brand-secondary"
+              >
+                Dashboard
+              </Link>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-lg bg-brand-primary px-4 py-1.5 text-white transition-colors hover:bg-brand-secondary"
+                className="btn btn-sm border-brand-accent bg-white text-ink hover:bg-brand-soft"
               >
                 Logout
               </button>
@@ -65,13 +124,13 @@ export default function Navbar() {
             <>
               <Link
                 href="/login"
-                className="rounded-lg px-3.5 py-1.5 text-ink transition-colors hover:bg-brand-soft/60"
+                className="btn btn-sm btn-ghost text-ink hover:bg-brand-soft/60"
               >
                 Login
               </Link>
               <Link
                 href="/register"
-                className="rounded-lg bg-brand-primary px-4 py-1.5 text-white transition-colors hover:bg-brand-secondary"
+                className="btn btn-sm border-none bg-brand-primary text-white hover:bg-brand-secondary"
               >
                 Register
               </Link>
