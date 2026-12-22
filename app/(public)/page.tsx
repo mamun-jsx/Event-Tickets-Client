@@ -3,6 +3,7 @@ import FeatureEvents from "@/components/FeatureEvents";
 import ConcertSection from "@/components/ConcertSection";
 import BrandAmbassadorSection from "@/components/BrandAmbassadorSection";
 import Collaboration from "@/components/Collaboration";
+import UpCommingCollaboration from "@/components/UpCommingCollaboration";
 
 export default function HomePage() {
   return (
@@ -40,6 +41,7 @@ export default function HomePage() {
       <ConcertSection />
       <BrandAmbassadorSection />
       <Collaboration />
+      <UpCommingCollaboration />
     </div>
   );
 }
