@@ -1,0 +1,146 @@
+"use client";
+
+import { useState } from "react";
+import Pagination from "@/components/Pagination";
+import { useGetMyEvents } from "@/query/event.query";
+
+const MyEventsTable = () => {
+  const [page, setPage] = useState(1);
+  const limit = 7;
+
+  const { data, isLoading, isError, error, refetch } = useGetMyEvents(
+    page,
+    limit
+  );
+
+  const events = data?.data || [];
+  const pagination = data?.pagination;
+  const totalEvents = pagination?.total ?? events.length;
+
+  return (
+    <div className="space-y-4">
+      <div className="overflow-hidden rounded-2xl border border-brand-soft bg-white shadow-sm">
+      <div className="flex items-center justify-between border-b border-brand-soft px-5 py-4">
+        <h3 className="text-base font-bold text-ink">My Events</h3>
+        <span className="rounded-full bg-brand-soft px-3 py-0.5 text-xs font-semibold text-brand-primary">
+          {totalEvents} Events
+        </span>
+      </div>
+
+      {/* Loading State */}
+      {isLoading && (
+        <div className="flex h-44 items-center justify-center">
+          <span className="loading loading-spinner loading-md text-brand-primary" />
+        </div>
+      )}
+
+      {/* Error State */}
+      {isError && (
+        <div className="p-6 text-center">
+          <p className="text-sm font-semibold text-red-600">
+            {(error as Error)?.message || "Failed to load your events."}
+          </p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="btn btn-xs mt-3 border-none bg-brand-primary text-white hover:bg-brand-secondary"
+          >
+            Try Again
+          </button>
+        </div>
+      )}
+
+      {/* Empty State */}
+      {!isLoading && !isError && events.length === 0 && (
+        <div className="p-8 text-center">
+          <p className="text-sm font-semibold text-ink">No events created yet</p>
+          <p className="mt-1 text-xs text-ink/60">
+            Use the form on the left to publish your first event.
+          </p>
+        </div>
+      )}
+
+      {/* Events Table */}
+      {!isLoading && !isError && events.length > 0 && (
+        <>
+          <div className="overflow-x-auto">
+            <table className="table w-full text-sm text-ink">
+              <thead className="bg-brand-soft/40 text-xs uppercase text-ink">
+                <tr>
+                  <th>Event</th>
+                  <th>Category</th>
+                  <th>Date</th>
+                  <th>Price</th>
+                  <th>Seats</th>
+                  <th className="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {events.map((ev) => {
+                  const formattedDate = new Date(ev.date).toLocaleDateString(
+                    "en-US",
+                    {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    }
+                  );
+
+                  return (
+                    <tr
+                      key={ev._id}
+                      className="border-b border-brand-soft/60 hover:bg-brand-soft/15"
+                    >
+                      <td className="font-semibold text-ink">{ev.title}</td>
+                      <td>
+                        <span className="rounded-md bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand-primary">
+                          {ev.category}
+                        </span>
+                      </td>
+                      <td className="text-ink/75">{formattedDate}</td>
+                      <td className="font-semibold text-brand-primary">
+                        ${ev.price}
+                      </td>
+                      <td className="text-ink/80">
+                        {ev.availableSeats} / {ev.totalSeats}
+                      </td>
+                      <td className="text-right">
+                        <div className="inline-flex gap-1.5">
+                          <button
+                            type="button"
+                            className="btn btn-xs border-brand-accent bg-white text-ink hover:bg-brand-soft"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-xs border-none bg-red-600 text-white hover:bg-red-700"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Reusable DaisyUI Pagination placed separately below the table card */}
+      {!isLoading && !isError && pagination && pagination.totalPages > 1 && (
+        <div className="px-1">
+          <Pagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            onPageChange={setPage}
+          />
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default MyEventsTable;

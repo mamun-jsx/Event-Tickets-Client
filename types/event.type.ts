@@ -40,6 +40,13 @@ export interface SingleEventResponse {
   data: EventItem;
 }
 
+export interface MyEventsResponse {
+  success: boolean;
+  count: number;
+  pagination?: EventPagination;
+  data: EventItem[];
+}
+
 export interface EventQueryParams {
   search?: string;
   category?: string;

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import EventCard from "@/components/EventCard";
+import Pagination from "@/components/Pagination";
 import { useGetAllEvents } from "@/query/event.query";
 
 const CATEGORIES = [
@@ -141,28 +142,14 @@ export default function EventsPage() {
             ))}
           </div>
 
-          {/* Pagination */}
+          {/* Reusable DaisyUI Pagination */}
           {pagination && pagination.totalPages > 1 && (
-            <div className="mt-10 flex items-center justify-center gap-3">
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => p - 1)}
-                className="btn btn-sm border-brand-accent bg-white text-ink hover:bg-brand-soft disabled:opacity-40"
-              >
-                Previous
-              </button>
-              <span className="text-sm font-medium text-ink">
-                Page {pagination.page} of {pagination.totalPages}
-              </span>
-              <button
-                type="button"
-                disabled={page >= pagination.totalPages}
-                onClick={() => setPage((p) => p + 1)}
-                className="btn btn-sm border-brand-accent bg-white text-ink hover:bg-brand-soft disabled:opacity-40"
-              >
-                Next
-              </button>
+            <div className="mt-10">
+              <Pagination
+                page={pagination.page}
+                totalPages={pagination.totalPages}
+                onPageChange={setPage}
+              />
             </div>
           )}
         </>
