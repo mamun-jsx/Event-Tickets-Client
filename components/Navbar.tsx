@@ -23,11 +23,8 @@ export default function Navbar() {
             alt="TickPluse Logo"
             width={36}
             height={36}
-            className="h-9 w-9 rounded-lg object-contain"
+            className=" rounded-lg object-contain"
           />
-          <span>
-            Tick<span className="text-brand-primary">Pluse</span>
-          </span>
         </Link>
 
         <nav className="flex items-center gap-6 text-sm font-medium text-ink">
