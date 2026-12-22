@@ -3,8 +3,17 @@
 import { useState } from "react";
 import Pagination from "@/components/Pagination";
 import { useGetMyEvents } from "@/query/event.query";
+import type { EventItem } from "@/types/event.type";
 
-const MyEventsTable = () => {
+interface MyEventsTableProps {
+  onEditEvent: (event: EventItem) => void;
+  editingEventId?: string | null;
+}
+
+const MyEventsTable = ({
+  onEditEvent,
+  editingEventId,
+}: MyEventsTableProps) => {
   const [page, setPage] = useState(1);
   const limit = 9;
 
@@ -20,48 +29,50 @@ const MyEventsTable = () => {
   return (
     <div className="flex h-full flex-col justify-between gap-4">
       <div className="overflow-hidden rounded-2xl border border-brand-soft bg-white shadow-sm">
-      <div className="flex items-center justify-between border-b border-brand-soft px-5 py-4">
-        <h3 className="text-base font-bold text-ink">My Events</h3>
-        <span className="rounded-full bg-brand-soft px-3 py-0.5 text-xs font-semibold text-brand-primary">
-          {totalEvents} Events
-        </span>
-      </div>
-
-      {/* Loading State */}
-      {isLoading && (
-        <div className="flex h-44 items-center justify-center">
-          <span className="loading loading-spinner loading-md text-brand-primary" />
+        <div className="flex items-center justify-between border-b border-brand-soft px-5 py-4">
+          <h3 className="text-base font-bold text-ink">My Events</h3>
+          <span className="rounded-full bg-brand-soft px-3 py-0.5 text-xs font-semibold text-brand-primary">
+            {totalEvents} Events
+          </span>
         </div>
-      )}
 
-      {/* Error State */}
-      {isError && (
-        <div className="p-6 text-center">
-          <p className="text-sm font-semibold text-red-600">
-            {(error as Error)?.message || "Failed to load your events."}
-          </p>
-          <button
-            type="button"
-            onClick={() => refetch()}
-            className="btn btn-xs mt-3 border-none bg-brand-primary text-white hover:bg-brand-secondary"
-          >
-            Try Again
-          </button>
-        </div>
-      )}
+        {/* Loading State */}
+        {isLoading && (
+          <div className="flex h-44 items-center justify-center">
+            <span className="loading loading-spinner loading-md text-brand-primary" />
+          </div>
+        )}
 
-      {/* Empty State */}
-      {!isLoading && !isError && events.length === 0 && (
-        <div className="p-8 text-center">
-          <p className="text-sm font-semibold text-ink">No events created yet</p>
-          <p className="mt-1 text-xs text-ink/60">
-            Use the form on the left to publish your first event.
-          </p>
-        </div>
-      )}
+        {/* Error State */}
+        {isError && (
+          <div className="p-6 text-center">
+            <p className="text-sm font-semibold text-red-600">
+              {(error as Error)?.message || "Failed to load your events."}
+            </p>
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="btn btn-xs mt-3 border-none bg-brand-primary text-white hover:bg-brand-secondary"
+            >
+              Try Again
+            </button>
+          </div>
+        )}
 
-      {/* Events Table */}
-      {!isLoading && !isError && events.length > 0 && (
+        {/* Empty State */}
+        {!isLoading && !isError && events.length === 0 && (
+          <div className="p-8 text-center">
+            <p className="text-sm font-semibold text-ink">
+              No events created yet
+            </p>
+            <p className="mt-1 text-xs text-ink/60">
+              Use the form on the left to publish your first event.
+            </p>
+          </div>
+        )}
+
+        {/* Events Table */}
+        {!isLoading && !isError && events.length > 0 && (
           <div className="overflow-x-auto">
             <table className="table w-full text-sm text-ink">
               <thead className="bg-brand-soft/40 text-xs uppercase text-ink">
@@ -84,11 +95,14 @@ const MyEventsTable = () => {
                       year: "numeric",
                     }
                   );
+                  const isEditing = editingEventId === ev._id;
 
                   return (
                     <tr
                       key={ev._id}
-                      className="border-b border-brand-soft/60 transition-colors last:border-b-0 hover:bg-brand-soft/20"
+                      className={`border-b border-brand-soft/60 transition-colors last:border-b-0 ${
+                        isEditing ? "bg-brand-soft/35" : "hover:bg-brand-soft/20"
+                      }`}
                     >
                       <td className="py-3.5 font-semibold text-ink">
                         {ev.title}
@@ -109,9 +123,14 @@ const MyEventsTable = () => {
                         <div className="inline-flex gap-1.5">
                           <button
                             type="button"
-                            className="btn btn-xs border-brand-accent bg-white text-ink hover:bg-brand-soft"
+                            onClick={() => onEditEvent(ev)}
+                            className={`btn btn-xs ${
+                              isEditing
+                                ? "border-none bg-brand-primary text-white"
+                                : "border-brand-accent bg-white text-ink hover:bg-brand-soft"
+                            }`}
                           >
-                            Edit
+                            {isEditing ? "Editing" : "Edit"}
                           </button>
                           <button
                             type="button"
