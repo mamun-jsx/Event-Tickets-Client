@@ -111,30 +111,6 @@ export default function DashboardShell({
 
       {/* Main Content */}
       <div className="flex flex-1 flex-col bg-white">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-brand-soft bg-white px-6 py-4">
-          <div>
-            <h1 className="text-lg font-bold capitalize text-ink">
-              {role} Dashboard
-            </h1>
-            <p className="text-xs text-ink/60">
-              Signed in as <span className="font-semibold text-ink">{user.fullName}</span> ({user.email})
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold capitalize text-brand-primary">
-              {role}
-            </span>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="rounded-lg border border-brand-accent px-3 py-1.5 text-xs font-semibold text-ink hover:bg-brand-soft md:hidden"
-            >
-              Logout
-            </button>
-          </div>
-        </header>
-
         <main className="flex-1 bg-white p-6">
           {activeSlot}
           {children}

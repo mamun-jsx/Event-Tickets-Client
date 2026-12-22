@@ -1,8 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
+import { fetchClient } from "@/lib/api";
+import { AppAlert } from "@/lib/alert";
 
+// Allowed categories matching the backend Event Mongoose schema enum
 const EVENT_CATEGORIES = [
   "Concert",
   "Conference",
@@ -12,11 +16,27 @@ const EVENT_CATEGORIES = [
   "Other",
 ] as const;
 
+type CreateEventPayload = {
+  title: string;
+  description: string;
+  category: string;
+  location: string;
+  date: string;
+  price: number;
+  totalSeats: number;
+  image: string;
+  organizer: string;
+};
+
 const CreateEventForm = () => {
+  // Get the currently logged-in user from global AuthContext
   const { user } = useAuth();
-  // Store current logged-in user's ID as the organizer
+  const queryClient = useQueryClient();
+
+  // Store the logged-in user's MongoDB _id to link them as the event organizer
   const organizerId = user?._id || "";
 
+  // Form input states
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<string>("Conference");
@@ -26,22 +46,71 @@ const CreateEventForm = () => {
   const [totalSeats, setTotalSeats] = useState("");
   const [image, setImage] = useState("");
 
+  // Reset all form inputs back to initial values after a successful submit
+  const resetForm = () => {
+    setTitle("");
+    setDescription("");
+    setCategory("Conference");
+    setLocation("");
+    setDate("");
+    setPrice("");
+    setTotalSeats("");
+    setImage("");
+  };
+
+  // TanStack Query mutation to send POST /events to the Express backend
+  const { mutate, isPending } = useMutation({
+    mutationFn: (payload: CreateEventPayload) =>
+      fetchClient.post("/events", payload),
+    onSuccess: async () => {
+      // Refresh cached event lists so new events appear immediately
+      await queryClient.invalidateQueries({ queryKey: ["events"] });
+      await queryClient.invalidateQueries({ queryKey: ["organizer-events"] });
+
+      resetForm();
+      await AppAlert.success(
+        "Event Created",
+        "Your event has been published successfully."
+      );
+    },
+    onError: (error: Error) => {
+      AppAlert.error("Failed to Create Event", error.message);
+    },
+  });
+
+  // Validate inputs on the client and trigger the POST /events mutation
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const eventPayload = {
+    if (!organizerId) {
+      AppAlert.error("Unauthorized", "Please login as an organizer first.");
+      return;
+    }
+
+    if (title.trim().length < 3) {
+      AppAlert.error("Invalid Title", "Title must be at least 3 characters.");
+      return;
+    }
+
+    if (Number(totalSeats) < 1) {
+      AppAlert.error("Invalid Seats", "Total seats must be at least 1.");
+      return;
+    }
+
+    // Build payload matching the backend Event schema
+    const eventPayload: CreateEventPayload = {
       title: title.trim(),
       description: description.trim(),
       category,
       location: location.trim(),
-      date: date ? new Date(date).toISOString() : "",
+      date: new Date(date).toISOString(),
       price: Number(price),
       totalSeats: Number(totalSeats),
       image: image.trim(),
       organizer: organizerId,
     };
 
-    console.log("Create Event Form Data:", eventPayload);
+    mutate(eventPayload);
   };
 
   return (
@@ -202,9 +271,10 @@ const CreateEventForm = () => {
 
         <button
           type="submit"
-          className="btn mt-2 w-full border-none bg-brand-primary text-white hover:bg-brand-secondary"
+          disabled={isPending}
+          className="btn mt-2 w-full border-none bg-brand-primary text-white hover:bg-brand-secondary disabled:opacity-60"
         >
-          Create Event
+          {isPending ? "Creating Event..." : "Create Event"}
         </button>
       </form>
     </section>
