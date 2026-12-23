@@ -5,8 +5,8 @@ import type { NextRequest } from "next/server";
 const AUTH_ROUTES = ["/login", "/register"];
 
 export function proxy(request: NextRequest) {
-  // Read JWT token from cookie and ignore empty/invalid placeholder values
-  const rawToken = request.cookies.get("token")?.value;
+  // Read client-managed auth cookie (always synced with AuthContext)
+  const rawToken = request.cookies.get("client_token")?.value;
   const token =
     rawToken && rawToken !== "undefined" && rawToken !== "null"
       ? rawToken

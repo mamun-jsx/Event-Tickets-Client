@@ -45,7 +45,7 @@ export default function DashboardShell({
   // Redirect to login if user is not authenticated (clear stale cookie first to avoid redirect loop)
   useEffect(() => {
     if (!isLoading && !user) {
-      document.cookie = "token=; path=/; max-age=0";
+      document.cookie = "client_token=; path=/; max-age=0";
       router.replace("/login");
     }
   }, [isLoading, user, router]);
