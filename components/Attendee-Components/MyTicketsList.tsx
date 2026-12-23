@@ -1,14 +1,46 @@
 "use client";
 
 import Link from "next/link";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { fetchClient } from "@/lib/api";
+import { AppAlert } from "@/lib/alert";
 import { useGetMyBookings } from "@/query/booking.query";
+import type { BookingItem } from "@/types/booking.type";
 
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=400&q=80";
 
 const MyTicketsList = () => {
+  const queryClient = useQueryClient();
   const { data, isLoading, isError, error, refetch } = useGetMyBookings();
   const bookings = data?.data || [];
+
+  // Mutation to cancel a booking and restore event seats on the server
+  const cancelMutation = useMutation({
+    mutationFn: (bookingId: string) =>
+      fetchClient.patch(`/bookings/${bookingId}/cancel`, {}),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["my-bookings"] });
+      await queryClient.invalidateQueries({ queryKey: ["events"] });
+      await queryClient.invalidateQueries({ queryKey: ["organizer-events"] });
+      AppAlert.success(
+        "Booking Cancelled",
+        "Your booking has been cancelled and seats were restored."
+      );
+    },
+    onError: (err: Error) => {
+      AppAlert.error("Cancel Failed", err.message);
+    },
+  });
+
+  const handleCancel = async (booking: BookingItem) => {
+    const confirmed = await AppAlert.updateCancel(
+      booking.event?.title || "this booking"
+    );
+    if (confirmed) {
+      cancelMutation.mutate(booking._id);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -83,6 +115,7 @@ const MyTicketsList = () => {
                 year: "numeric",
               }
             );
+            const isCancelled = booking.bookingStatus === "cancelled";
 
             return (
               <div
@@ -131,7 +164,7 @@ const MyTicketsList = () => {
                   </div>
                 </div>
 
-                {/* Ticket & Payment Details */}
+                {/* Ticket, Payment & Cancel Action */}
                 <div className="flex flex-wrap items-center justify-between gap-4 border-t border-brand-soft pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
                   <div className="sm:text-right">
                     <p className="text-lg font-extrabold text-brand-primary">
@@ -142,19 +175,38 @@ const MyTicketsList = () => {
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
                         booking.paymentStatus === "paid"
                           ? "bg-brand-soft text-brand-primary"
+                          : booking.paymentStatus === "refunded"
+                          ? "bg-zinc-100 text-zinc-700"
                           : "bg-amber-100 text-amber-800"
                       }`}
                     >
                       {booking.paymentStatus}
                     </span>
-                    <span className="rounded-full border border-brand-accent bg-white px-2.5 py-0.5 text-xs font-semibold capitalize text-ink">
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
+                        isCancelled
+                          ? "bg-red-100 text-red-700"
+                          : "border border-brand-accent bg-white text-ink"
+                      }`}
+                    >
                       {booking.bookingStatus}
                     </span>
+
+                    {!isCancelled && (
+                      <button
+                        type="button"
+                        disabled={cancelMutation.isPending}
+                        onClick={() => handleCancel(booking)}
+                        className="btn btn-xs border-none bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+                      >
+                        Cancel
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
