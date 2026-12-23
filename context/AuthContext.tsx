@@ -37,19 +37,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Restore saved user and token from localStorage when app loads
   useEffect(() => {
-    try {
-      const savedUser = localStorage.getItem("auth_user");
-      const savedToken = localStorage.getItem("auth_token");
-      if (savedUser && savedToken) {
-        setUser(JSON.parse(savedUser));
-        setToken(savedToken);
+    Promise.resolve().then(() => {
+      try {
+        const savedUser = localStorage.getItem("auth_user");
+        const savedToken = localStorage.getItem("auth_token");
+        if (savedUser && savedToken) {
+          setUser(JSON.parse(savedUser));
+          setToken(savedToken);
+        }
+      } catch {
+        localStorage.removeItem("auth_user");
+        localStorage.removeItem("auth_token");
+      } finally {
+        setIsLoading(false);
       }
-    } catch {
-      localStorage.removeItem("auth_user");
-      localStorage.removeItem("auth_token");
-    } finally {
-      setIsLoading(false);
-    }
+    });
   }, []);
 
   // Save user & token into state, localStorage, and client_token cookie (so proxy.ts can read & clear it)

@@ -1,39 +1,85 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { useMutation } from "@tanstack/react-query";
+import { GoogleLogin, type CredentialResponse } from "@react-oauth/google";
+import { fetchClient } from "@/lib/api";
+import { AppAlert } from "@/lib/alert";
+import { useAuth, type AuthUser } from "@/context/AuthContext";
+
+interface GoogleLoginResponse {
+  success: boolean;
+  message: string;
+  token: string;
+  data: AuthUser;
+}
+
 export const LoginWithGoogle = () => {
+  const router = useRouter();
+  const { setAuth } = useAuth();
+
+  // Send Google ID token to POST /auth/google on the Express backend
+  const { mutate, isPending } = useMutation({
+    mutationFn: (credential: string) =>
+      fetchClient.post("/auth/google", {
+        credential,
+      }) as Promise<GoogleLoginResponse>,
+    onSuccess: async (res) => {
+      // Save user and JWT token into global AuthContext
+      setAuth(res.data, res.token);
+
+      await AppAlert.success(
+        "Google Login Successful",
+        `Welcome, ${res.data.fullName}!`
+      );
+
+      // Redirect to intended page (callbackUrl) or /dashboard
+      const params = new URLSearchParams(window.location.search);
+      const callbackUrl = params.get("callbackUrl") || "/dashboard";
+      router.push(callbackUrl);
+      router.refresh();
+    },
+    onError: (error: Error) => {
+      AppAlert.error("Google Login Failed", error.message);
+    },
+  });
+
+  const handleSuccess = (response: CredentialResponse) => {
+    if (!response.credential) {
+      AppAlert.error("Google Login Failed", "No credential received from Google.");
+      return;
+    }
+    mutate(response.credential);
+  };
+
   return (
-    <button
-      type="button"
-      className="btn w-full border-brand-accent bg-white text-ink hover:border-brand-primary hover:bg-brand-soft/35"
-    >
-      <svg
-        aria-label="Google logo"
-        width="18"
-        height="18"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 512 512"
-      >
-        <g>
-          <path d="m0 0H512V512H0" fill="#fff" />
-          <path
-            fill="#34a853"
-            d="M153 292c30 82 118 95 171 60h62v48A192 192 0 0190 341"
+    <div className="flex w-full flex-col items-center">
+      {isPending ? (
+        <button
+          type="button"
+          disabled
+          className="btn w-full border-brand-accent bg-white text-ink opacity-70"
+        >
+          <span className="loading loading-spinner loading-sm text-brand-primary" />
+          Signing in with Google...
+        </button>
+      ) : (
+        <div className="flex w-full justify-center overflow-hidden rounded-lg">
+          <GoogleLogin
+            onSuccess={handleSuccess}
+            onError={() =>
+              AppAlert.error(
+                "Google Login Failed",
+                "Google sign-in was cancelled or failed."
+              )
+            }
+            theme="outline"
+            size="large"
+            text="continue_with"
+            shape="rectangular"
           />
-          <path
-            fill="#4285f4"
-            d="m386 400a140 175 0 0053-179H260v74h102q-7 37-38 57"
-          />
-          <path
-            fill="#fbbc02"
-            d="m90 341a208 200 0 010-171l63 49q-12 37 0 73"
-          />
-          <path
-            fill="#ea4335"
-            d="m153 219c22-69 116-109 179-50l55-54c-78-75-230-72-297 55"
-          />
-        </g>
-      </svg>
-      <span>Continue with Google</span>
-    </button>
+        </div>
+      )}
+    </div>
   );
 };
