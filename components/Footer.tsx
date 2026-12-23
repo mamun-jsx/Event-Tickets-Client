@@ -3,19 +3,34 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { fetchClient } from "@/lib/api";
 import { AppAlert } from "@/lib/alert";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
+  const queryClient = useQueryClient();
+
+  const { mutate, isPending } = useMutation({
+    mutationFn: (subscriberEmail: string) =>
+      fetchClient.post("/subscribers", { email: subscriberEmail }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["subscribers"] });
+      setEmail("");
+      AppAlert.success(
+        "Thank You!",
+        "We received your email and will keep you updated with TickPluse events."
+      );
+    },
+    onError: (error: Error) => {
+      AppAlert.error("Subscription Failed", error.message);
+    },
+  });
 
   const handleGetInTouch = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!email.trim()) return;
-    AppAlert.success(
-      "Thank You!",
-      "We received your email and will keep you updated with TickPluse events."
-    );
-    setEmail("");
+    mutate(email.trim());
   };
   return (
     <div className="border-t border-brand-soft bg-white text-ink">
@@ -143,9 +158,10 @@ export default function Footer() {
               />
               <button
                 type="submit"
-                className="btn btn-sm join-item border-none bg-brand-primary text-white hover:bg-brand-secondary"
+                disabled={isPending}
+                className="btn btn-sm join-item border-none bg-brand-primary text-white hover:bg-brand-secondary disabled:opacity-60"
               >
-                Send
+                {isPending ? "Sending..." : "Send"}
               </button>
             </div>
           </fieldset>

@@ -1,14 +1,27 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
+import { fetchClient } from "@/lib/api";
+
 export interface SubscriberItem {
   _id: string;
   email: string;
   createdAt: string;
 }
 
+interface SubscribersResponse {
+  success: boolean;
+  data: SubscriberItem[];
+}
+
 const CtaActionsTable = () => {
-  // TODO (Live Video): Connect GET /subscribers with useQuery and pass data?.data here
-  const subscribers: SubscriberItem[] = [];
+  const { data, isLoading, isError, error, refetch } =
+    useQuery<SubscribersResponse>({
+      queryKey: ["subscribers"],
+      queryFn: () => fetchClient.get("/subscribers"),
+    });
+
+  const subscribers = data?.data || [];
 
   return (
     <div className="overflow-hidden rounded-2xl border border-brand-soft bg-white shadow-sm">
@@ -21,7 +34,28 @@ const CtaActionsTable = () => {
         </span>
       </div>
 
-      {subscribers.length === 0 ? (
+      {isLoading && (
+        <div className="p-8 text-center text-sm text-ink/60">
+          Loading subscribers...
+        </div>
+      )}
+
+      {isError && (
+        <div className="p-8 text-center">
+          <p className="text-sm font-semibold text-red-600">
+            {(error as Error)?.message || "Failed to load subscribers"}
+          </p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="btn btn-xs mt-3 border-brand-primary bg-transparent text-brand-primary hover:bg-brand-primary hover:text-white"
+          >
+            Try Again
+          </button>
+        </div>
+      )}
+
+      {!isLoading && !isError && subscribers.length === 0 && (
         <div className="p-8 text-center">
           <p className="text-sm font-semibold text-ink">
             No email submissions yet
@@ -30,7 +64,9 @@ const CtaActionsTable = () => {
             Emails submitted from the footer Get in Touch form will appear here.
           </p>
         </div>
-      ) : (
+      )}
+
+      {!isLoading && !isError && subscribers.length > 0 && (
         <div className="overflow-x-auto">
           <table className="table w-full text-sm text-ink">
             <thead className="bg-brand-soft/40 text-xs uppercase text-ink">
