@@ -24,3 +24,26 @@ export interface MyBookingsResponse {
   count: number;
   data: BookingItem[];
 }
+
+export interface BookingCustomer {
+  _id: string;
+  fullName: string;
+  email: string;
+  phone?: string;
+}
+
+export interface AdminBookingItem extends Omit<BookingItem, "user"> {
+  user: BookingCustomer | string;
+}
+
+export interface AdminBookingsResponse {
+  success: boolean;
+  count: number;
+  pagination: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+  data: AdminBookingItem[];
+}
