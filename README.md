@@ -2,9 +2,16 @@
 
 **TickPluse** is a full-stack event discovery and ticket booking platform where attendees can browse live events, reserve seats, and pay securely online via Stripe. Event organizers can create and manage their events, while admins oversee users, organizers, events, and platform-wide transactions from role-based dashboards.
 
-- **Live Client:** https://event-tickets-client-six.vercel.app
-- **Live Server:** https://event-tickets-server.vercel.app
+- **Live Frontend URL:** https://event-tickets-client-six.vercel.app
+- **Live Backend API URL:** https://event-tickets-server.vercel.app
+- **Frontend Repository:** https://github.com/mamun-jsx/Event-Tickets-Client
 - **Backend Repository:** https://github.com/mamun-jsx/Event-Tickets-server
+
+---
+
+## Problem Statement
+
+Finding trusted local events, checking real-time seat availability, and managing event capacity without double booking is often fragmented across manual forms and social posts. **TickPluse** solves this by providing a unified platform with role-based dashboards, server-verified Stripe payments, and atomic seat updates.
 
 ---
 
