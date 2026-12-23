@@ -148,7 +148,7 @@ event-tickets-client/
 | :--- | :--- | :--- |
 | **Admin** | `superadmin@gmail.com` | `Crazyboy#01@` |
 | **Organizer** | `dynamicorg@gmail.com` | `Crazyboy#01@` |
-| **Attendee** | `sami@gmail.com` | *(or register a new account)* |
+| **Attendee** | `habib@gmail.com` | `habib123` |
 
 ---
 

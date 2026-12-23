@@ -60,6 +60,16 @@ const LoginForm = () => {
     });
   };
 
+  // Fill demo credentials and trigger login immediately
+  const handleQuickLogin = (demoEmail: string, demoPassword: string) => {
+    setEmail(demoEmail);
+    setPassword(demoPassword);
+    mutate({
+      email: demoEmail,
+      password: demoPassword,
+    });
+  };
+
   return (
     <div className="w-full max-w-md rounded-2xl border border-brand-soft bg-white p-6 shadow-sm sm:p-8">
       <div className="mb-6">
@@ -160,6 +170,43 @@ const LoginForm = () => {
       <div className="divider my-4 text-xs text-ink/50">OR</div>
 
       <LoginWithGoogle />
+
+      {/* Quick Demo Login Buttons for Evaluators */}
+      <div className="mt-5 rounded-xl border border-brand-soft bg-brand-soft/20 p-3">
+        <p className="mb-2 text-center text-xs font-semibold text-ink/70">
+          Quick Demo Login
+        </p>
+        <div className="grid grid-cols-3 gap-2">
+          <button
+            type="button"
+            disabled={isPending}
+            onClick={() => handleQuickLogin("habib@gmail.com", "habib123")}
+            className="btn btn-xs border-brand-accent bg-white text-ink hover:bg-brand-soft disabled:opacity-50"
+          >
+            Attendee
+          </button>
+          <button
+            type="button"
+            disabled={isPending}
+            onClick={() =>
+              handleQuickLogin("dynamicorg@gmail.com", "Crazyboy#01@")
+            }
+            className="btn btn-xs border-brand-accent bg-white text-ink hover:bg-brand-soft disabled:opacity-50"
+          >
+            Organizer
+          </button>
+          <button
+            type="button"
+            disabled={isPending}
+            onClick={() =>
+              handleQuickLogin("superadmin@gmail.com", "Crazyboy#01@")
+            }
+            className="btn btn-xs border-none bg-brand-primary text-white hover:bg-brand-secondary disabled:opacity-50"
+          >
+            Admin
+          </button>
+        </div>
+      </div>
 
       <p className="mt-5 text-center text-sm text-ink/70">
         New here?{" "}
