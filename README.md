@@ -24,6 +24,7 @@
 3. **Create `.env.local` in the root folder:**
    ```env
    NEXT_PUBLIC_API_URL=http://localhost:5001
+   NEXT_PUBLIC_GOOGLE_CLIENT_ID=your_google_oauth_client_id
    ```
    *(Make sure the backend server is running on `http://localhost:5001`.)*
 
@@ -40,6 +41,7 @@
 - **Framework:** Next.js 16 (App Router, Turbopack, Parallel Routes, `proxy.ts`)
 - **Language:** TypeScript & React 19
 - **Styling & UI:** Tailwind CSS v4 + DaisyUI v5
+- **Authentication:** JWT + `httpOnly` Cookies + Google OAuth (`@react-oauth/google`)
 - **Data Fetching & Caching:** TanStack Query (`@tanstack/react-query`)
 - **Alerts & Modals:** SweetAlert2 (`AppAlert`)
 - **Deployment:** Vercel
@@ -86,6 +88,7 @@ event-tickets-client/
 │   │   └── QueryProvider.tsx
 │   ├── SignUp-SignIn/
 │   │   ├── LoginForm.tsx
+│   │   ├── LoginWithGoogle.tsx
 │   │   └── Register.tsx
 │   ├── BrandAmbassadorSection.tsx
 │   ├── Collaboration.tsx
