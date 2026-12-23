@@ -30,6 +30,7 @@ const ROLE_MENUS: Record<UserRole, { label: string; href: string }[]> = {
     { label: "Manage Organizers", href: "/dashboard/manage-organizer" },
     { label: "Manage Events", href: "/dashboard/manage-events" },
     { label: "All Payments", href: "/dashboard/manage-payments" },
+    { label: "CTA Actions", href: "/dashboard/cta-actions" },
     { label: "Public Site", href: "/" },
   ],
 };
