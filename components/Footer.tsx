@@ -54,6 +54,9 @@ export default function Footer() {
           <Link href="/about" className="link link-hover text-ink/80 hover:text-brand-primary">
             About
           </Link>
+          <Link href="/privacy-policy" className="link link-hover text-ink/80 hover:text-brand-primary">
+            Privacy Policy
+          </Link>
         </nav>
 
         {/* Social Links */}
