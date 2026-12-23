@@ -16,6 +16,7 @@ interface DashboardShellProps {
 const ROLE_MENUS: Record<UserRole, { label: string; href: string }[]> = {
   attendee: [
     { label: "Overview", href: "/dashboard" },
+    { label: "My Tickets", href: "/dashboard/my-ticket" },
     { label: "Browse Events", href: "/events" },
   ],
   organizer: [
