@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { fetchClient } from "@/lib/api";
 import { AppAlert } from "@/lib/alert";
+import { LoginWithGoogle } from "@/components/SignUp-SignIn/LoginWithGoogle";
 
 type RegisterPayload = {
   fullName: string;
@@ -242,6 +243,10 @@ const Register = () => {
           {isPending ? "Creating Account..." : "Register"}
         </button>
       </form>
+
+      <div className="divider my-4 text-xs text-ink/50">OR</div>
+
+      <LoginWithGoogle />
 
       <p className="mt-5 text-center text-sm text-ink/70">
         Already have account?{" "}

@@ -7,6 +7,7 @@ import { useMutation } from "@tanstack/react-query";
 import { fetchClient } from "@/lib/api";
 import { AppAlert } from "@/lib/alert";
 import { useAuth, type AuthUser } from "@/context/AuthContext";
+import { LoginWithGoogle } from "@/components/SignUp-SignIn/LoginWithGoogle";
 
 interface LoginResponse {
   success: boolean;
@@ -155,6 +156,10 @@ const LoginForm = () => {
           {isPending ? "Signing In..." : "Login"}
         </button>
       </form>
+
+      <div className="divider my-4 text-xs text-ink/50">OR</div>
+
+      <LoginWithGoogle />
 
       <p className="mt-5 text-center text-sm text-ink/70">
         New here?{" "}
