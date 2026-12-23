@@ -205,20 +205,27 @@ export default function EventDetailsClient({ id }: { id: string }) {
             )}
           </div>
 
-          <button
-            type="button"
-            disabled={isSoldOut || checkoutMutation.isPending}
-            onClick={handleBookNow}
-            className="btn border-none bg-brand-primary px-8 text-white hover:bg-brand-secondary disabled:opacity-50"
-          >
-            {event.status === "cancelled"
-              ? "Cancelled"
-              : event.availableSeats < 1
-              ? "Sold Out"
-              : checkoutMutation.isPending
-              ? "Redirecting to Stripe..."
-              : "Book & Pay Now"}
-          </button>
+          <div className="flex flex-col items-end gap-1.5">
+            <button
+              type="button"
+              disabled={isSoldOut || checkoutMutation.isPending}
+              onClick={handleBookNow}
+              className="btn border-none bg-brand-primary px-8 text-white hover:bg-brand-secondary disabled:opacity-50"
+            >
+              {event.status === "cancelled"
+                ? "Cancelled"
+                : event.availableSeats < 1
+                ? "Sold Out"
+                : checkoutMutation.isPending
+                ? "Redirecting to Stripe..."
+                : "Book & Pay Now"}
+            </button>
+            {!isSoldOut && (
+              <p className="text-[11px] text-ink/60">
+                Test Card: <span className="font-mono font-semibold text-ink">4242 4242 4242 4242</span> • Exp: <span className="font-mono">12/28</span> • CVC: <span className="font-mono">123</span>
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </div>
